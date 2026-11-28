@@ -1,6 +1,7 @@
 package com.ludwici.cri.plugins.diorama;
 
 import com.ludwici.cri.client.RaidMarkerTexts;
+import com.ludwici.cri.mixin.diorama.DioramaMixinPlugin;
 import com.ludwici.cri.ModCompat;
 import com.ludwici.cri.config.CriConfig;
 import com.ludwici.cri.config.MapIconStyle;
@@ -32,8 +33,28 @@ public final class DioramaMarkerManager {
     private static Api api;
     private static boolean attempted;
     private static boolean updating;
+    private static AddonBackend addonBackend;
 
     private DioramaMarkerManager() {}
+
+    public interface AddonBackend {
+        boolean isReady();
+        boolean isRegistered(BlockPos pos);
+        boolean registerMarker(RaidCrystalBlockEntity blockEntity, Level level, RaidBossHolder holder);
+        void unregisterMarker(BlockPos pos);
+        void refreshIconStyle();
+        void tick();
+    }
+
+    public static void installAddonBackend(AddonBackend backend) {
+        addonBackend = backend;
+    }
+
+    public static void tick() {
+        if (addonBackend != null) {
+            addonBackend.tick();
+        }
+    }
 
     public static boolean isUpdating() {
         return updating;
@@ -88,6 +109,12 @@ public final class DioramaMarkerManager {
     }
 
     public static boolean isReady() {
+        if (addonBackend != null) {
+            return addonBackend.isReady();
+        }
+        if (DioramaMixinPlugin.hasAddonApi()) {
+            return false;
+        }
         Api bridge = api();
         if (bridge == null) {
             return false;
@@ -105,6 +132,12 @@ public final class DioramaMarkerManager {
     }
 
     public static boolean isRegistered(BlockPos pos) {
+        if (addonBackend != null) {
+            return addonBackend.isRegistered(pos);
+        }
+        if (DioramaMixinPlugin.hasAddonApi()) {
+            return false;
+        }
         Marker marker = trackedMarkers.get(pos);
         if (marker == null) {
             return false;
@@ -130,6 +163,12 @@ public final class DioramaMarkerManager {
     }
 
     public static boolean registerMarker(RaidCrystalBlockEntity blockEntity, Level level, RaidBossHolder holder) {
+        if (addonBackend != null) {
+            return addonBackend.registerMarker(blockEntity, level, holder);
+        }
+        if (DioramaMixinPlugin.hasAddonApi()) {
+            return false;
+        }
         Api bridge = api();
         if (bridge == null || blockEntity == null || Minecraft.getInstance().level != level) {
             return false;
@@ -171,6 +210,18 @@ public final class DioramaMarkerManager {
     }
 
     public static void refreshIconStyle() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!minecraft.isSameThread()) {
+            minecraft.execute(DioramaMarkerManager::refreshIconStyle);
+            return;
+        }
+        if (addonBackend != null) {
+            addonBackend.refreshIconStyle();
+            return;
+        }
+        if (DioramaMixinPlugin.hasAddonApi()) {
+            return;
+        }
         Api bridge = api();
         if (bridge == null || bridge.icon == null) {
             return;
@@ -185,7 +236,7 @@ public final class DioramaMarkerManager {
         }
     }
 
-    private static String iconId(RaidBossHolder holder, boolean tera) {
+    static String iconId(RaidBossHolder holder, boolean tera) {
         RaidType type = holder.raidType();
         if (CriConfig.dioramaIconStyle() == MapIconStyle.TYPE_ICONS && type != RaidType.STELLAR && type != RaidType.NONE) {
             return "cri:type_" + ElementalTypes.get(type.name()).getTextureXMultiplier();
@@ -194,6 +245,13 @@ public final class DioramaMarkerManager {
     }
 
     public static void unregisterMarker(BlockPos pos) {
+        if (addonBackend != null) {
+            addonBackend.unregisterMarker(pos);
+            return;
+        }
+        if (DioramaMixinPlugin.hasAddonApi()) {
+            return;
+        }
         Marker marker = trackedMarkers.remove(pos);
         Api bridge = api();
         if (marker == null) {

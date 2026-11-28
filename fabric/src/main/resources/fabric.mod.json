@@ -21,6 +21,9 @@
     "client": [
       "com.ludwici.cri.fabric.CobblemonRaidDenIconsFabricClient"
     ],
+    "diorama": [
+      "com.ludwici.cri.plugins.diorama.CriDioramaAddon"
+    ],
     "journeymap": [
       "com.ludwici.cri.plugins.journey.JourneyPlugin"
     ],

@@ -10,6 +10,20 @@ import java.util.List;
 import java.util.Set;
 
 public final class DioramaMixinPlugin implements IMixinConfigPlugin {
+    private static Boolean addonApiAvailable;
+
+    public static boolean hasAddonApi() {
+        if (addonApiAvailable == null) {
+            try {
+                MixinService.getService().getBytecodeProvider().getClassNode("dev.diorama.api.MapLayer");
+                addonApiAvailable = true;
+            } catch (ClassNotFoundException | IOException | LinkageError e) {
+                addonApiAvailable = false;
+            }
+        }
+        return addonApiAvailable;
+    }
+
     @Override
     public void onLoad(String mixinPackage) {}
 
@@ -20,6 +34,9 @@ public final class DioramaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("com.ludwici.cri.mixin.diorama.") && hasAddonApi()) {
+            return false;
+        }
         if (mixinClassName.endsWith(".FtbWaypointMapIconMixin")) {
             try {
                 MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);

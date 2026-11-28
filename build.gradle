@@ -16,6 +16,10 @@ allprojects {
 
     repositories {
         mavenCentral()
+        maven {
+            url = 'https://sunkenintime.github.io/diorama/maven'
+            content { includeGroup 'dev.diorama' }
+        }
         maven { url = 'https://maven.fabricmc.net/' }
         maven { url = 'https://maven.architectury.dev/' }
         maven { url = 'https://maven.neoforged.net/releases/' }
@@ -45,6 +49,7 @@ subprojects {
     dependencies {
         minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
         mappings loom.officialMojangMappings()
+        compileOnly "dev.diorama:diorama-api:1.0.0-alpha.2"
     }
 
     tasks.withType(JavaCompile).configureEach {

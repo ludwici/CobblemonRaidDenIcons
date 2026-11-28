@@ -2,7 +2,7 @@ name: Build CRDI
 
 on:
   push:
-    branches: [main, raiddens-0.14.1]
+    branches: [main, raiddens-0.14.1, diorama-addon-api]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -27,12 +27,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build JAR
         run: ./gradlew :${{ matrix.loader }}:build --no-daemon --stacktrace
-      - name: Validate CurseForge and Modrinth publication (dry run only)
-        run: ./gradlew :${{ matrix.loader }}:publishMods -PpublishDryRun=true --no-daemon
+      - name: Verify addon packaging
+        run: |
+          jar tf ${{ matrix.loader }}/build/libs/cri-${{ matrix.loader }}-1.11.1-diorama-api.jar > jar-contents.txt
+          grep -Fx 'com/ludwici/cri/plugins/diorama/CriDioramaAddon.class' jar-contents.txt
+          if grep -q '^dev/diorama/api/' jar-contents.txt; then
+            echo 'Diorama API must not be bundled'
+            exit 1
+          fi
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: cri-${{ matrix.loader }}-1.11.1
-          path: ${{ matrix.loader }}/build/libs/cri-${{ matrix.loader }}-1.11.1.jar
+          name: cri-${{ matrix.loader }}-1.11.1-diorama-api
+          path: ${{ matrix.loader }}/build/libs/cri-${{ matrix.loader }}-1.11.1-diorama-api.jar
           if-no-files-found: error
           retention-days: 30
