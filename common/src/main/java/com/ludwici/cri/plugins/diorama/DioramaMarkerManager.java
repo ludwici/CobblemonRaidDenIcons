@@ -1,7 +1,6 @@
 package com.ludwici.cri.plugins.diorama;
 
 import com.ludwici.cri.client.RaidMarkerTexts;
-import com.ludwici.cri.mixin.diorama.DioramaMixinPlugin;
 import com.ludwici.cri.ModCompat;
 import com.ludwici.cri.config.CriConfig;
 import com.ludwici.cri.config.MapIconStyle;
@@ -112,7 +111,7 @@ public final class DioramaMarkerManager {
         if (addonBackend != null) {
             return addonBackend.isReady();
         }
-        if (DioramaMixinPlugin.hasAddonApi()) {
+        if (DioramaApiDetection.isAvailable()) {
             return false;
         }
         Api bridge = api();
@@ -135,7 +134,7 @@ public final class DioramaMarkerManager {
         if (addonBackend != null) {
             return addonBackend.isRegistered(pos);
         }
-        if (DioramaMixinPlugin.hasAddonApi()) {
+        if (DioramaApiDetection.isAvailable()) {
             return false;
         }
         Marker marker = trackedMarkers.get(pos);
@@ -166,7 +165,7 @@ public final class DioramaMarkerManager {
         if (addonBackend != null) {
             return addonBackend.registerMarker(blockEntity, level, holder);
         }
-        if (DioramaMixinPlugin.hasAddonApi()) {
+        if (DioramaApiDetection.isAvailable()) {
             return false;
         }
         Api bridge = api();
@@ -219,7 +218,7 @@ public final class DioramaMarkerManager {
             addonBackend.refreshIconStyle();
             return;
         }
-        if (DioramaMixinPlugin.hasAddonApi()) {
+        if (DioramaApiDetection.isAvailable()) {
             return;
         }
         Api bridge = api();
@@ -249,7 +248,7 @@ public final class DioramaMarkerManager {
             addonBackend.unregisterMarker(pos);
             return;
         }
-        if (DioramaMixinPlugin.hasAddonApi()) {
+        if (DioramaApiDetection.isAvailable()) {
             return;
         }
         Marker marker = trackedMarkers.remove(pos);
