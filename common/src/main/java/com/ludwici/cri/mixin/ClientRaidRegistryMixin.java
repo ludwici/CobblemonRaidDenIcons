@@ -9,8 +9,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
+
 @Mixin(value = ClientRaidRegistry.class, remap = false)
 public class ClientRaidRegistryMixin {
+    @Inject(method = "register", at = @At("HEAD"))
+    private static void cri$normalizeAdventureNodes(RaidBoss boss, CallbackInfo ci) {
+        if (boss.getNodes() == null) {
+            boss.setNodes(new ArrayList<>());
+        }
+    }
+
     @Inject(method = "register", at = @At("TAIL"))
     private static void cri$onRegister(RaidBoss boss, CallbackInfo ci) {
         RaidMarkerLifecycle.bossRegistered(boss.getId());
