@@ -52,9 +52,12 @@ subprojects {
         options.encoding = 'UTF-8'
     }
 
+    tasks.matching { it.name in ['sourcesJar', 'remapSourcesJar'] }.configureEach {
+        enabled = false
+    }
+
     java {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
-        withSourcesJar()
     }
 }

@@ -54,6 +54,7 @@ shadowJar {
     exclude 'architectury.common.json'
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+    destinationDirectory.set(layout.buildDirectory.dir('intermediates/jars'))
 }
 
 remapJar {
