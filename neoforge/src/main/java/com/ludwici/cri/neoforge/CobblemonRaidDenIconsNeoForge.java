@@ -42,7 +42,7 @@ public final class CobblemonRaidDenIconsNeoForge {
 
         CriPlatform.installSpawnSender((level, blockEntity, payload) -> {
             ChunkPos chunkPos = new ChunkPos(blockEntity.getBlockPos());
-            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
+            NeoNetwork.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
         });
         CobblemonRaidDenIcons.init();
     }

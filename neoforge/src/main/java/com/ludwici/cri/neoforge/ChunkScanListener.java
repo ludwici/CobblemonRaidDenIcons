@@ -15,7 +15,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Set;
 
@@ -47,7 +46,7 @@ public class ChunkScanListener {
                     RaidBossHolder holder = new RaidBossHolder(rb.getId(), rb.getType(), stars, rb.isAdventure());
                     RaidBlockSpawnS2CPayload payload = new RaidBlockSpawnS2CPayload(blockPos, holder);
                     ChunkPos chunkPos = new ChunkPos(blockPos);
-                    PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
+                    NeoNetwork.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
             }
         });
     }
@@ -66,7 +65,7 @@ public class ChunkScanListener {
             if (be instanceof RaidCrystalBlockEntity) {
                 RaidBlockDespawnS2CPayload payload = new RaidBlockDespawnS2CPayload(blockPos);
                 ChunkPos chunkPos = new ChunkPos(blockPos);
-                PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
+                NeoNetwork.sendToPlayersTrackingChunk((ServerLevel) level, chunkPos, payload);
             }
         });
     }
