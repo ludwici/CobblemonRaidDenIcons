@@ -6,6 +6,7 @@
   "client": [
     "ClientPacketListenerMixin",
     "ClientRaidRegistryMixin",
+    "RaidBossAccessor",
     "LevelChunkMixin",
     "MinecraftMixin",
     "xaero.GuiRightClickMenuMixin",

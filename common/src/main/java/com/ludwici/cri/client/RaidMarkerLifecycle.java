@@ -2,6 +2,7 @@ package com.ludwici.cri.client;
 
 import com.ludwici.cri.CriPlatform;
 import com.ludwici.cri.ModCompat;
+import com.ludwici.cri.mixin.RaidBossAccessor;
 import com.ludwici.cri.network.RaidBossHolder;
 import com.ludwici.cri.plugins.diorama.DioramaMarkerManager;
 import com.ludwici.cri.plugins.ftb.FtbMarkerManager;
@@ -292,7 +293,10 @@ public final class RaidMarkerLifecycle {
             } catch (MatchException ignored) {
                 stars = "";
             }
-            holder = new RaidBossHolder(boss.getId(), boss.getType(), stars, boss.isAdventure());
+            boolean adventure = boss.getNodes() == null
+                    ? ((RaidBossAccessor) (Object) boss).cri$isAdventure()
+                    : boss.isAdventure();
+            holder = new RaidBossHolder(boss.getId(), boss.getType(), stars, adventure);
         }
         if (holder.equals(entry.active)) {
             boolean xaeroReady = ModCompat.JOURNEYMAP_LOADED || !ModCompat.XAERO_WORLD_MAP_LOADED || !XaeroMarkerManager.isReady() || XaeroMarkerManager.isRegistered(pos);
